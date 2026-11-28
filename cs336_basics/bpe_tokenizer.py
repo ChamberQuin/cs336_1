@@ -13,6 +13,7 @@ from typing import Iterator, Iterable
 import numpy as np
 from tqdm import tqdm
 
+from cs336_basics.util import BASE_DATA_PATH, parse_abs_path
 from cs336_basics.pretokenization_example import find_chunk_boundaries
 
 Pair = tuple[bytes, bytes]
@@ -23,7 +24,6 @@ PAT = r"""'(?:[sdmt]|ll|ve|re)| ?\p{L}+| ?\p{N}+| ?[^\s\p{L}\p{N}]+|\s+(?!\S)|\s
 ENCODING = "utf-8"
 DEFAULT_SPECIAL_TOKEN = "<|endoftext|>"
 
-BASE_DATA_PATH = "/home/qinyuanbo/git/cs336_data"
 
 class BPETokenizerTrainer:
     special_tokens: list[str] = ["<|endoftext|>"]
@@ -538,9 +538,6 @@ def tokenize_dataset(dataset_path, tokenizer_path, output_path):
     result = np.concatenate(result)
     np.save(output_path, result)
 
-def parse_abs_path(relative_path):
-    return BASE_DATA_PATH + "/" + relative_path
-
 if __name__ == "__main__":
     # train_from_path(10000, [DEFAULT_SPECIAL_TOKEN], parse_abs_path("TinyStoriesV2-GPT4-train.txt"), parse_abs_path("tiny_stories_vocab.pkl"))
     # train_from_path(32000, [DEFAULT_SPECIAL_TOKEN], parse_abs_path("owt_train.txt"), parse_abs_path("owt_vocab.pkl"))
@@ -549,7 +546,3 @@ if __name__ == "__main__":
 
     # tokenize_dataset(parse_abs_path("TinyStoriesV2-GPT4-valid.txt"), parse_abs_path("tiny_stories_vocab.pkl"), parse_abs_path("tiny_stories_valid.npy"))
     tokenize_dataset(parse_abs_path("TinyStoriesV2-GPT4-train.txt"), parse_abs_path("tiny_stories_vocab.pkl"), parse_abs_path("tiny_stories_train.npy"))
-
-
-
-
