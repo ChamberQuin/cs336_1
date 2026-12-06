@@ -9,6 +9,8 @@ from jaxtyping import Float, Int, Bool
 import numpy as np
 from numpy import typing as npt
 
+ENABLE_RMS_NORM = True
+
 class Linear(torch.nn.Module):
     in_features: int
     out_features: int
@@ -309,8 +311,13 @@ class TransformerBlock(torch.nn.Module):
         # 在最前面插入长度为 1 的维度，形状为 (1, s)，对齐位置索引和 batch 维并自动广播到每个样本。
         token_pos = self.token_pos[:seq_len].unsqueeze(0)
 
-        y = x + self.attn.forward(self.ln1.forward(x), token_pos)
-        y2 = y + self.ffn.forward(self.ln2.forward(y))
+        if ENABLE_RMS_NORM:
+            y = x + self.attn.forward(self.ln1.forward(x), token_pos)
+            y2 = y + self.ffn.forward(self.ln2.forward(y))
+        else:
+            y = x + self.attn.forward(x, token_pos)
+            y2 = y + self.ffn.forward(y)
+
         return y2
 
 class Transformer(torch.nn.Module):
@@ -332,7 +339,8 @@ class Transformer(torch.nn.Module):
         x = self.token_embeddings.forward(in_indices)
         for layer in self.layers:
             x = layer.forward(x)
-        x = self.ln_final.forward(x)
+        if ENABLE_RMS_NORM:
+            x = self.ln_final.forward(x)
         x = self.lm_head.forward(x)
         return x
             
