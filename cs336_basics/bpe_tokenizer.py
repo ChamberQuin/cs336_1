@@ -540,9 +540,9 @@ def tokenize_dataset(dataset_path, tokenizer_path, output_path):
 
 if __name__ == "__main__":
     # train_from_path(10000, [DEFAULT_SPECIAL_TOKEN], parse_abs_path("TinyStoriesV2-GPT4-train.txt"), parse_abs_path("tiny_stories_vocab.pkl"))
-    # train_from_path(32000, [DEFAULT_SPECIAL_TOKEN], parse_abs_path("owt_train.txt"), parse_abs_path("owt_vocab.pkl"))
+    train_from_path(32000, [DEFAULT_SPECIAL_TOKEN], parse_abs_path("owt_train.txt"), parse_abs_path("owt_vocab.pkl"))
 
     # cal_compression_ratio(parse_abs_path("TinyStoriesV2-GPT4-valid.txt"), parse_abs_path("tiny_stories_vocab.pkl"), 100)
 
     # tokenize_dataset(parse_abs_path("TinyStoriesV2-GPT4-valid.txt"), parse_abs_path("tiny_stories_vocab.pkl"), parse_abs_path("tiny_stories_valid.npy"))
-    tokenize_dataset(parse_abs_path("TinyStoriesV2-GPT4-train.txt"), parse_abs_path("tiny_stories_vocab.pkl"), parse_abs_path("tiny_stories_train.npy"))
+    # tokenize_dataset(parse_abs_path("TinyStoriesV2-GPT4-train.txt"), parse_abs_path("tiny_stories_vocab.pkl"), parse_abs_path("tiny_stories_train.npy"))

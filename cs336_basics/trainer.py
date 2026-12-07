@@ -43,7 +43,9 @@ def train(args, train_dataset: npt.NDArray, valid_dataset: npt.NDArray):
         weight_decay=args.weight_decay,
     )
 
-    iter = try_load_checkpoint(args.ckpt_path, transformer, optimizer)
+    iter = 1
+    if args.enable_checkpoint:
+        iter = try_load_checkpoint(args.ckpt_path, transformer, optimizer)
 
     for iter in tqdm(range(iter, args.max_iters + 1)):
         x, y = get_batch(
@@ -78,7 +80,7 @@ def train(args, train_dataset: npt.NDArray, valid_dataset: npt.NDArray):
         )
         optimizer.step()
 
-        if iter % args.ckpt_interval == 0:
+        if args.enable_checkpoint and (iter % args.ckpt_interval == 0):
             save_checkpoint(
                 model=transformer,
                 optimizer=optimizer,
@@ -154,7 +156,8 @@ def decoding(args, prompt):
         elif args.device.startswith("mps"):
             transformer = torch.compile(transformer, backend="aot_eager")
 
-    iter = try_load_checkpoint(args.ckpt_path, transformer, None)
+    if args.enable_checkpoint:
+        _ = try_load_checkpoint(args.ckpt_path, transformer, None)
 
     end_token = "<|endoftext|>"
     tokenizer = BPETokenizer.from_files(
@@ -202,7 +205,7 @@ def init_args():
     parser.add_argument("--rope_theta", type=float, default=10000.0)
 
     # data
-    parser.add_argument("--train_data_path", type=str, default=BASE_DATA_PATH + "/" + "tiny_stories_fake.npy")
+    parser.add_argument("--train_data_path", type=str, default=BASE_DATA_PATH + "/" + "tiny_stories_train.npy")
     parser.add_argument("--valid_data_path", type=str, default=BASE_DATA_PATH + "/" + "tiny_stories_valid.npy")
 
     # optimizer
@@ -214,6 +217,7 @@ def init_args():
     parser.add_argument("--gradient_clipping", type=float, default=1.0)
 
     # checkpoint
+    parser.add_argument("--enable_checkpoint", type=bool, default=True)
     parser.add_argument(
         "--ckpt_path", type=str, default=BASE_DATA_PATH + "/" + "checkpoints/checkpoint.pt"
     )
@@ -238,7 +242,7 @@ def init_args():
     parser.add_argument("--nucleus_sampling_p", type=float, default=0.9)
 
     # other
-    parser.add_argument("--enable_compile", type=bool, default=False)
+    parser.add_argument("--enable_compile", type=bool, default=True)
 
     args = parser.parse_args()
     return args
@@ -279,8 +283,8 @@ if __name__ == "__main__":
 
     train_dataset = load_data(args.train_data_path)
     valid_dataset = load_data(args.valid_data_path)
-    train_dataset = train_dataset[:1000]
-    valid_dataset = valid_dataset[:100]
+    # train_dataset = train_dataset[:1000]
+    # valid_dataset = valid_dataset[:100]
     train(args, train_dataset, valid_dataset)
 
     # decoding(args, "You are Feynman, introduce yourself.")
